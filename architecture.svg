@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+    <style>.b{fill:#f8fafc;stroke:#334155;stroke-width:1.5;rx:8}.l{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.5;rx:8}.t{fill:#dcfce7;stroke:#15803d;stroke-width:1.5;rx:8}.g{fill:#fef3c7;stroke:#b45309;stroke-width:1.5;rx:8}.o{fill:#ede9fe;stroke:#6d28d9;stroke-width:1.5;rx:8}.w{stroke:#334155;stroke-width:1.5;fill:none;marker-end:url(#a)}.d{stroke:#64748b;stroke-width:1.2;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}.s{font-size:11px;fill:#475569}.h{font-weight:bold;font-size:14px}</style>
+  </defs>
+  <text x="480" y="26" text-anchor="middle" class="h" font-size="17">Repo Review Agent: architecture and control flow</text>
+
+  <rect class="b" x="30" y="60" width="170" height="60"/><text x="115" y="86" text-anchor="middle" class="h">User goal (CLI)</text><text x="115" y="104" text-anchor="middle" class="s">"Review github.com/o/r"</text>
+
+  <rect class="l" x="260" y="60" width="200" height="60"/><text x="360" y="86" text-anchor="middle" class="h">1. Planner (LLM call)</text><text x="360" y="104" text-anchor="middle" class="s">JSON plan, validated, retried</text>
+
+  <rect class="b" x="520" y="60" width="200" height="60"/><text x="620" y="86" text-anchor="middle" class="h">Tracer</text><text x="620" y="104" text-anchor="middle" class="s">console + trace.jsonl + transcript</text>
+
+  <rect class="l" x="230" y="190" width="260" height="150"/>
+  <text x="360" y="214" text-anchor="middle" class="h">2. Executor loop (LLM tool-calling)</text>
+  <text x="360" y="238" text-anchor="middle" class="s">think -> choose tool -> observe -> decide</text>
+  <text x="360" y="256" text-anchor="middle" class="s">update_plan when surprised</text>
+  <text x="360" y="274" text-anchor="middle" class="s">step budget, nudges, failure counter</text>
+  <text x="360" y="292" text-anchor="middle" class="s">arg JSON check, unknown-tool check</text>
+  <text x="360" y="310" text-anchor="middle" class="s">errors fed back to the model as data</text>
+
+  <rect class="g" x="560" y="190" width="220" height="150"/>
+  <text x="670" y="214" text-anchor="middle" class="h">Resilience layer</text>
+  <text x="670" y="238" text-anchor="middle" class="s">transient errors: retry + backoff</text>
+  <text x="670" y="256" text-anchor="middle" class="s">tool errors: returned to the LLM</text>
+  <text x="670" y="274" text-anchor="middle" class="s">LLM 429/5xx: retry + backoff</text>
+  <text x="670" y="292" text-anchor="middle" class="s">fault injector (demo / tests)</text>
+  <text x="670" y="310" text-anchor="middle" class="s">forced finalisation on exhaustion</text>
+
+  <rect class="t" x="60" y="420" width="400" height="130"/>
+  <text x="260" y="444" text-anchor="middle" class="h">3. Toolbox</text>
+  <text x="260" y="468" text-anchor="middle" class="s">repo_overview  |  list_files  (GitHub REST API, live)</text>
+  <text x="260" y="488" text-anchor="middle" class="s">read_file  (numbered lines, paging)</text>
+  <text x="260" y="508" text-anchor="middle" class="s">analyze_python_file  (AST metrics and smells)</text>
+  <text x="260" y="532" text-anchor="middle" class="s">schema-validated args, ToolError / TransientToolError</text>
+
+  <rect class="b" x="520" y="450" width="190" height="60"/><text x="615" y="476" text-anchor="middle" class="h">GitHub REST API</text><text x="615" y="494" text-anchor="middle" class="s">public repos, no dataset</text>
+
+  <rect class="o" x="740" y="400" width="190" height="110"/>
+  <text x="835" y="424" text-anchor="middle" class="h">4. submit_report</text>
+  <text x="835" y="446" text-anchor="middle" class="s">schema validation</text>
+  <text x="835" y="464" text-anchor="middle" class="s">rejected -> model fixes it</text>
+  <text x="835" y="482" text-anchor="middle" class="s">accepted -> run ends</text>
+
+  <rect class="o" x="740" y="550" width="190" height="60"/><text x="835" y="576" text-anchor="middle" class="h">report.json / report.md</text><text x="835" y="594" text-anchor="middle" class="s">+ run statistics</text>
+
+  <path class="w" d="M200 90H258"/>
+  <path class="w" d="M360 120V188"/>
+  <text x="372" y="160" class="s">plan</text>
+  <path class="d" d="M460 90H518"/>
+  <path class="w" d="M300 340V418"/><text x="236" y="385" class="s">tool call</text>
+  <path class="w" d="M420 418V342"/><text x="430" y="385" class="s">observation</text>
+  <path class="w" d="M460 500H518"/>
+  <path class="w" d="M490 265H558"/>
+  <path class="w" d="M440 340L760 398"/><text x="640" y="352" class="s">final report</text>
+  <path class="w" d="M835 510V548"/>
+  <path class="d" d="M360 190L600 122"/>
+</svg>
